@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ação do Relatório PDF -->
+    <record id="action_report_sales_commission" model="ir.actions.report">
+        <field name="name">Extrato de Comissões (PDF)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sales_commission.report_commission_document</field>
+        <field name="report_file">sales_commission.report_commission_document</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Template QWeb do PDF -->
+    <template id="report_commission_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2 class="mb-3">Extrato de Comissionamento de Vendas</h2>
+                    <p class="text-muted">
+                        Data de Emissão: <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y %H:%M')"/>
+                    </p>
+
+                    <table class="table table-sm table-bordered mt-4">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Pedido</th>
+                                <th>Data</th>
+                                <th>Vendedor</th>
+                                <th>Cliente</th>
+                                <th>Plano</th>
+                                <th class="text-end">Valor Venda</th>
+                                <th class="text-end">Comissão</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="total_sales" t-value="0.0"/>
+                            <t t-set="total_comm" t-value="0.0"/>
+                            <t t-foreach="docs" t-as="o">
+                                <t t-set="total_sales" t-value="total_sales + o.amount_untaxed"/>
+                                <t t-set="total_comm" t-value="total_comm + o.commission_amount"/>
+                                <tr>
+                                    <td><span t-field="o.name"/></td>
+                                    <td><span t-field="o.date_order" t-options='{"widget": "date"}'/></td>
+                                    <td><span t-field="o.user_id.name"/></td>
+                                    <td><span t-field="o.partner_id.name"/></td>
+                                    <td><span t-field="o.commission_plan_id.name"/></td>
+                                    <td class="text-end">
+                                        <span t-field="o.amount_untaxed" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                    <td class="text-end fw-bold">
+                                        <span t-field="o.commission_amount" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                    <td><span t-field="o.commission_state"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-secondary fw-bold">
+                                <td colspan="5" class="text-end">TOTAIS DO EXTRATO:</td>
+                                <td class="text-end">
+                                    <span t-esc="total_sales" t-options='{"widget": "monetary", "display_currency": docs[0].currency_id if docs else res_company.currency_id}'/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-esc="total_comm" t-options='{"widget": "monetary", "display_currency": docs[0].currency_id if docs else res_company.currency_id}'/>
+                                </td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div class="row mt-5 pt-4">
+                        <div class="col-6 text-center">
+                            <p>_________________________________________</p>
+                            <p><strong>Assinatura do Vendedor</strong></p>
+                        </div>
+                        <div class="col-6 text-center">
+                            <p>_________________________________________</p>
+                            <p><strong>Aprovação Diretoria / Financeiro</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

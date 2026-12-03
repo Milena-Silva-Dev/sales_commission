@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ação do Relatório PDF do Fechamento Mensal -->
+    <record id="action_report_sales_commission_batch" model="ir.actions.report">
+        <field name="name">Recibo de Fechamento de Comissões (PDF)</field>
+        <field name="model">sales.commission.batch</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sales_commission.report_commission_batch_document</field>
+        <field name="report_file">sales_commission.report_commission_batch_document</field>
+        <field name="binding_model_id" ref="model_sales_commission_batch"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Template QWeb do Recibo Consolidado -->
+    <template id="report_commission_batch_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row mb-3">
+                            <div class="col-8">
+                                <h2 class="mb-1">Recibo de Fechamento de Comissões</h2>
+                                <h5 class="text-muted"><span t-field="o.name"/></h5>
+                            </div>
+                            <div class="col-4 text-end">
+                                <span class="badge bg-success fs-6" t-if="o.state == 'paid'">PAGO</span>
+                                <span class="badge bg-warning text-dark fs-6" t-if="o.state == 'draft'">RASCUNHO / PRÉVIA</span>
+                                <span class="badge bg-secondary fs-6" t-if="o.state == 'cancel'">CANCELADO</span>
+                            </div>
+                        </div>
+
+                        <!-- Quadro de Resumo do Beneficiário e Pagamento -->
+                        <table class="table table-sm table-bordered mt-3">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 22%;" class="table-light">Vendedor Beneficiário:</th>
+                                    <td style="width: 28%;"><span t-field="o.user_id.name"/></td>
+                                    <th style="width: 22%;" class="table-light">Período Apurado:</th>
+                                    <td style="width: 28%;">
+                                        <span t-field="o.date_from" t-options='{"widget": "date"}'/> a
+                                        <span t-field="o.date_to" t-options='{"widget": "date"}'/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="table-light">Forma de Pagamento:</th>
+                                    <td><span t-field="o.payment_method"/></td>
+                                    <th class="table-light">Data do Pagamento:</th>
+                                    <td><span t-field="o.payment_date" t-options='{"widget": "date"}'/></td>
+                                </tr>
+                                <tr>
+                                    <th class="table-light">Qtd. de Pedidos:</th>
+                                    <td><span t-field="o.order_count"/> pedido(s)</td>
+                                    <th class="table-light">Total Líquido a Receber:</th>
+                                    <td class="fw-bold fs-6">
+                                        <span t-field="o.total_commission_amount" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                </tr>
+                                <tr t-if="o.notes">
+                                    <th class="table-light">Dados Bancários / PIX:</th>
+                                    <td colspan="3"><span t-field="o.notes"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Tabela Detalhada dos Pedidos do Lote -->
+                        <h5 class="mt-4 mb-2">Detalhamento dos Pedidos Incluídos no Lote</h5>
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Pedido</th>
+                                    <th>Data</th>
+                                    <th>Cliente</th>
+                                    <th>Plano</th>
+                                    <th class="text-end">Valor Venda</th>
+                                    <th class="text-end">Comissão</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="o.order_ids" t-as="order">
+                                    <tr>
+                                        <td><span t-field="order.name"/></td>
+                                        <td><span t-field="order.date_order" t-options='{"widget": "date"}'/></td>
+                                        <td><span t-field="order.partner_id.name"/></td>
+                                        <td><span t-field="order.commission_plan_id.name"/></td>
+                                        <td class="text-end">
+                                            <span t-field="order.amount_untaxed" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        </td>
+                                        <td class="text-end fw-bold">
+                                            <span t-field="order.commission_amount" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-secondary fw-bold">
+                                    <td colspan="4" class="text-end">TOTAIS DO FECHAMENTO:</td>
+                                    <td class="text-end">
+                                        <span t-field="o.total_sales_amount" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-field="o.total_commission_amount" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <!-- Declaração de Quitação e Assinaturas -->
+                        <p class="mt-4 small text-muted" t-if="o.state == 'paid'">
+                            Declaro ter recebido da empresa <strong><span t-field="res_company.name"/></strong> a importância líquida de
+                            <strong><span t-field="o.total_commission_amount" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></strong>,
+                            referente à quitação integral das comissões de vendas discriminadas neste demonstrativo.
+                        </p>
+
+                        <div class="row mt-5 pt-4">
+                            <div class="col-6 text-center">
+                                <p>_________________________________________</p>
+                                <p class="mb-0"><strong><span t-field="o.user_id.name"/></strong></p>
+                                <p class="small text-muted">Vendedor Beneficiário</p>
+                            </div>
+                            <div class="col-6 text-center">
+                                <p>_________________________________________</p>
+                                <p class="mb-0"><strong><span t-field="res_company.name"/></strong></p>
+                                <p class="small text-muted">Financeiro / Diretoria</p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

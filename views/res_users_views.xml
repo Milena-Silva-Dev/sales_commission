@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_inherit_commission_bank" model="ir.ui.view">
+        <field name="name">res.users.form.inherit.commission.bank</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Comissões e Dados Bancários" name="commission_bank_page">
+                    <group>
+                        <group string="Recebimento via PIX">
+                            <field name="commission_pix_type"/>
+                            <field name="commission_pix_key" placeholder="Informe a chave PIX do vendedor..."/>
+                        </group>
+                        <group string="Transferência Bancária (TED/DOC)">
+                            <field name="commission_bank_details" placeholder="Banco, Agência, Conta Corrente/Poupança, CPF/CNPJ do titular..."/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

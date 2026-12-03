@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sales_commission_director_dashboard_form" model="ir.ui.view">
+        <field name="name">sales.commission.director.dashboard.form</field>
+        <field name="model">sales.commission.director.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="Aprovação da Diretoria" create="false" edit="true" delete="false">
+                <field name="status_filter" invisible="1"/>
+                <field name="group_by_user" invisible="1"/>
+
+                <div class="container-fluid px-4 py-4" style="background-color: #f8fafc; min-height: 100vh; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;">
+                    
+                    <!-- Cabeçalho Moderno -->
+                    <div class="d-flex justify-content-between align-items-center mb-4 p-4 bg-white"
+                         style="border-radius: 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); border: 1px solid #e2e8f0;">
+                        <div>
+                            <h2 class="mb-1" style="font-weight: 700; color: #0f172a; letter-spacing: -0.02em; font-size: 1.5rem;">
+                                Aprovação da Diretoria
+                            </h2>
+                            <span style="color: #64748b; font-size: 0.9rem;">
+                                Indicadores consolidados, filtros por equipe/vendedor e controle de aprovação
+                            </span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button name="action_refresh"
+                                    string="Atualizar"
+                                    type="object"
+                                    icon="fa-refresh"
+                                    class="btn btn-light"
+                                    style="border-radius: 10px; font-weight: 600; border: 1px solid #cbd5e1; color: #334155; padding: 8px 16px;"/>
+                            <button name="action_approve_all_open"
+                                    string="Aprovar Todos os Pendentes"
+                                    type="object"
+                                    icon="fa-check-circle"
+                                    class="btn btn-success"
+                                    style="border-radius: 10px; font-weight: 600; background-color: #10b981; border-color: #10b981; padding: 8px 18px; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);"
+                                    invisible="total_open_count == 0"
+                                    confirm="Deseja aprovar TODAS as comissões em aberto listadas abaixo?"/>
+                        </div>
+                    </div>
+
+                    <!-- 4 Cards Executivos Arredondados -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="p-4 bg-white h-100 d-flex flex-column justify-content-between"
+                                 style="border-radius: 16px; border: 1px solid #fde68a; border-top: 4px solid #f59e0b; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.06);">
+                                <span style="color: #92400e; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+                                    Aguardando Aprovação
+                                </span>
+                                <div class="my-2" style="font-size: 1.75rem; font-weight: 800; color: #d97706; letter-spacing: -0.02em;">
+                                    <field name="total_open_amount" readonly="1"/>
+                                </div>
+                                <div>
+                                    <span style="background-color: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;">
+                                        <field name="total_open_count" readonly="1"/> pedido(s) em aberto
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="p-4 bg-white h-100 d-flex flex-column justify-content-between"
+                                 style="border-radius: 16px; border: 1px solid #c7d2fe; border-top: 4px solid #6366f1; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.06);">
+                                <span style="color: #3730a3; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+                                    Aprovado (A Pagar)
+                                </span>
+                                <div class="my-2" style="font-size: 1.75rem; font-weight: 800; color: #4f46e5; letter-spacing: -0.02em;">
+                                    <field name="total_approved_amount" readonly="1"/>
+                                </div>
+                                <div>
+                                    <span style="background-color: #e0e7ff; color: #3730a3; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;">
+                                        <field name="total_approved_count" readonly="1"/> pedido(s) no Financeiro
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="p-4 bg-white h-100 d-flex flex-column justify-content-between"
+                                 style="border-radius: 16px; border: 1px solid #a7f3d0; border-top: 4px solid #10b981; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.06);">
+                                <span style="color: #065f46; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+                                    Pago no Mês Atual
+                                </span>
+                                <div class="my-2" style="font-size: 1.75rem; font-weight: 800; color: #059669; letter-spacing: -0.02em;">
+                                    <field name="total_paid_month_amount" readonly="1"/>
+                                </div>
+                                <div>
+                                    <span style="background-color: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;">
+                                        Quitado pelo Financeiro
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="p-4 bg-white h-100 d-flex flex-column justify-content-between"
+                                 style="border-radius: 16px; border: 1px solid #cbd5e1; border-top: 4px solid #334155; box-shadow: 0 4px 12px rgba(51, 65, 85, 0.06);">
+                                <span style="color: #334155; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+                                    Faturamento Elegível (Mês)
+                                </span>
+                                <div class="my-2" style="font-size: 1.75rem; font-weight: 800; color: #0f172a; letter-spacing: -0.02em;">
+                                    <field name="total_sales_month_amount" readonly="1"/>
+                                </div>
+                                <div>
+                                    <span style="background-color: #f1f5f9; color: #475569; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;">
+                                        Base comissionável da equipe
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Filtros Rápidos e Agrupamento -->
+                    <div class="p-3 mb-4 bg-white"
+                         style="border-radius: 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); border: 1px solid #e2e8f0;">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <!-- Botões Pill de Status -->
+                            <div class="d-flex flex-wrap gap-2">
+                                <button name="action_filter_all" string="Todos" type="object"
+                                        class="btn btn-sm"
+                                        style="border-radius: 999px; font-weight: 600; padding: 6px 14px;"
+                                        decoration-primary="status_filter == 'all'"/>
+                                <button name="action_filter_open" string="Aguardando Aprovação" type="object"
+                                        icon="fa-clock-o"
+                                        class="btn btn-sm btn-outline-warning"
+                                        style="border-radius: 999px; font-weight: 600; padding: 6px 14px;"/>
+                                <button name="action_filter_approved" string="Aprovados" type="object"
+                                        icon="fa-check"
+                                        class="btn btn-sm btn-outline-info"
+                                        style="border-radius: 999px; font-weight: 600; padding: 6px 14px;"/>
+                                <button name="action_filter_paid" string="Pagos" type="object"
+                                        icon="fa-money"
+                                        class="btn btn-sm btn-outline-success"
+                                        style="border-radius: 999px; font-weight: 600; padding: 6px 14px;"/>
+                            </div>
+
+                            <!-- Botão Agrupar por Vendedor + Limpar Filtros -->
+                            <div class="d-flex gap-2">
+                                <button name="action_toggle_group_user"
+                                        string="Ordenar / Agrupar por Vendedor"
+                                        type="object"
+                                        icon="fa-users"
+                                        class="btn btn-sm btn-outline-dark"
+                                        style="border-radius: 999px; font-weight: 600; padding: 6px 14px;"/>
+                                <button name="action_clear_filters"
+                                        string="Limpar Filtros"
+                                        type="object"
+                                        icon="fa-times"
+                                        class="btn btn-sm btn-light"
+                                        style="border-radius: 999px; font-weight: 600; padding: 6px 14px;"
+                                        invisible="status_filter == 'all' and not user_filter_id and not team_filter_id and not group_by_user"/>
+                            </div>
+                        </div>
+
+                        <!-- Seletores Opcionais de Equipe de Vendas e Vendedor -->
+                        <group class="mb-0">
+                            <group>
+                                <field name="team_filter_id" placeholder="Filtrar por Equipe de Vendas..."/>
+                            </group>
+                            <group>
+                                <field name="user_filter_id" placeholder="Filtrar por Vendedor específico..."/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <!-- Container Arredondado da Tabela de Aprovação e Estorno -->
+                    <div class="p-4 bg-white"
+                         style="border-radius: 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); border: 1px solid #e2e8f0;">
+                        <h4 class="mb-3" style="font-weight: 700; color: #1e293b; font-size: 1.1rem;">
+                            Comissões da Equipe (Aprovação e Estorno)
+                        </h4>
+                        <field name="order_ids" nolabel="1" readonly="1">
+                            <list decoration-warning="commission_state == 'open'"
+                                  decoration-info="commission_state == 'approved'"
+                                  decoration-success="commission_state == 'paid'"
+                                  create="false" edit="false" delete="false">
+                                <field name="name" string="Pedido"/>
+                                <field name="date_order" string="Data"/>
+                                <field name="team_id" string="Equipe"/>
+                                <field name="user_id" string="Vendedor"/>
+                                <field name="partner_id" string="Cliente"/>
+                                <field name="commission_plan_id" string="Plano"/>
+                                <field name="commission_tier_percentage" string="% Faixa"/>
+                                <field name="amount_untaxed" string="Valor Pedido" sum="Total Vendas"/>
+                                <field name="commission_amount" string="Comissão" sum="Total Comissões"/>
+                                <field name="commission_state" string="Status" widget="badge"
+                                       decoration-warning="commission_state == 'open'"
+                                       decoration-info="commission_state == 'approved'"
+                                       decoration-success="commission_state == 'paid'"/>
+                                <button name="action_approve_commission"
+                                        string="Aprovar"
+                                        type="object"
+                                        icon="fa-check"
+                                        class="btn btn-success btn-sm"
+                                        style="border-radius: 8px; font-weight: 600;"
+                                        invisible="commission_state != 'open'"/>
+                                <button name="action_reset_commission"
+                                        string="Estornar"
+                                        type="object"
+                                        icon="fa-undo"
+                                        class="btn btn-outline-secondary btn-sm"
+                                        style="border-radius: 8px; font-weight: 600;"
+                                        invisible="commission_state not in ('approved', 'paid')"/>
+                            </list>
+                        </field>
+                    </div>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sales_commission_director_dashboard" model="ir.actions.act_window">
+        <field name="name">Aprovação da Diretoria</field>
+        <field name="res_model">sales.commission.director.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_sales_commission_director_approval"
+              name="Aprovação da Diretoria"
+              parent="menu_sales_commission_root"
+              action="action_sales_commission_director_dashboard"
+              groups="sales_team.group_sale_manager"
+              sequence="15"/>
+</odoo>

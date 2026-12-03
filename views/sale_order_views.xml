@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Aba de Comissão dentro do Pedido de Venda -->
+    <record id="view_order_form_inherit_commission" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.commission</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Comissão" name="commission_page">
+                    <!-- Banner Executivo / 4 Cards de Meta e Acumulado -->
+                    <div class="row g-3 mb-4" invisible="not commission_plan_id">
+                        <div class="col-md-3">
+                            <div class="p-3 bg-white border h-100 text-center"
+                                 style="border-radius: 12px; border-top: 3px solid #3b82f6; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+                                <span class="text-muted small text-uppercase fw-bold d-block mb-1">Faturamento no Mês</span>
+                                <strong class="fs-5 text-primary">
+                                    <field name="commission_monthly_sales" readonly="1"/>
+                                </strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 bg-white border h-100 text-center"
+                                 style="border-radius: 12px; border-top: 3px solid #f59e0b; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+                                <span class="text-muted small text-uppercase fw-bold d-block mb-1">Falta p/ Próxima Faixa</span>
+                                <strong class="fs-5 text-warning" invisible="commission_next_tier_missing == 0">
+                                    <field name="commission_next_tier_missing" readonly="1"/>
+                                    (<field name="commission_next_tier_percentage" readonly="1"/>%)
+                                </strong>
+                                <strong class="fs-6 text-success" invisible="commission_next_tier_missing != 0">
+                                    Faixa Máxima Atingida
+                                </strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 bg-white border h-100 text-center"
+                                 style="border-radius: 12px; border-top: 3px solid #6366f1; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+                                <span class="text-muted small text-uppercase fw-bold d-block mb-1">A Receber (Aberto/Aprovado)</span>
+                                <strong class="fs-5 text-info">
+                                    <field name="commission_user_open_total" readonly="1"/>
+                                </strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 bg-white border h-100 text-center"
+                                 style="border-radius: 12px; border-top: 3px solid #10b981; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+                                <span class="text-muted small text-uppercase fw-bold d-block mb-1">Total Pago no Ano</span>
+                                <strong class="fs-5 text-success">
+                                    <field name="commission_user_paid_year" readonly="1"/>
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cards de Regra e Status/Fechamento -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light border h-100" style="border-radius: 12px;">
+                                <div class="d-flex align-items-center mb-2 pb-1 border-bottom">
+                                    <i class="fa fa-calculator text-primary me-2" title="Regra"/>
+                                    <span class="fw-bold text-dark">Regra e Cálculo</span>
+                                </div>
+                                <group class="mb-0">
+                                    <field name="commission_plan_id"/>
+                                    <field name="commission_trigger_rule"/>
+                                    <field name="commission_tier_percentage"/>
+                                    <field name="commission_eligible"/>
+                                </group>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="p-3 bg-white border h-100" style="border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+                                <div class="d-flex align-items-center mb-2 pb-1 border-bottom">
+                                    <i class="fa fa-check-square-o text-success me-2" title="Status"/>
+                                    <span class="fw-bold text-dark">Status e Fechamento Mensal</span>
+                                </div>
+                                <group class="mb-0">
+                                    <field name="commission_amount" class="fw-bold text-success"/>
+                                    <field name="commission_state" widget="badge"
+                                           decoration-muted="commission_state == 'pending'"
+                                           decoration-warning="commission_state == 'open'"
+                                           decoration-info="commission_state == 'approved'"
+                                           decoration-success="commission_state == 'paid'"/>
+                                    <field name="commission_batch_id" invisible="not commission_batch_id"/>
+                                    <field name="commission_payment_date" invisible="commission_state != 'paid'"/>
+                                    <field name="commission_payment_method" invisible="commission_state != 'paid'"/>
+                                    <field name="commission_receipt" filename="commission_receipt_filename" invisible="not commission_receipt"/>
+                                    <field name="commission_receipt_filename" invisible="1"/>
+                                </group>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabela de Itens -->
+                    <div class="p-3 bg-white border" style="border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+                        <div class="d-flex align-items-center mb-2 pb-1 border-bottom">
+                            <i class="fa fa-list-ul text-secondary me-2" title="Itens"/>
+                            <span class="fw-bold text-dark">Detalhamento de Comissão por Item do Pedido</span>
+                        </div>
+                        <field name="order_line" nolabel="1" readonly="1">
+                            <list decoration-danger="commission_discount_penalized">
+                                <field name="product_id" string="Produto"/>
+                                <field name="discount" string="Desc. (%)"/>
+                                <field name="price_subtotal" string="Subtotal Líquido"/>
+                                <field name="commission_percentage" string="% Aplicado"/>
+                                <field name="commission_discount_penalized" string="Redutor Aplicado"/>
+                                <field name="commission_amount" string="Comissão do Item" sum="Total Itens" decoration-bf="1"/>
+                            </list>
+                        </field>
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 2. Filtros de Pesquisa -->
+    <record id="view_sales_commission_search" model="ir.ui.view">
+        <field name="name">sale.order.commission.search</field>
+        <field name="model">sale.order</field>
+        <field name="priority" eval="99"/>
+        <field name="arch" type="xml">
+            <search string="Filtrar Comissões">
+                <field name="name" string="Pedido"/>
+                <field name="user_id" string="Vendedor"/>
+                <field name="team_id" string="Equipe de Vendas"/>
+                <field name="partner_id" string="Cliente"/>
+                <field name="commission_plan_id" string="Plano"/>
+                <field name="commission_batch_id" string="Lote de Fechamento"/>
+                <filter string="Em Aberto (Para Aprovar)" name="filter_open" domain="[('commission_state', '=', 'open')]"/>
+                <filter string="Aprovadas (Aguardando Lote/Pgto)" name="filter_approved" domain="[('commission_state', '=', 'approved')]"/>
+                <filter string="Pagas" name="filter_paid" domain="[('commission_state', '=', 'paid')]"/>
+                <filter string="Aguardando Regra" name="filter_pending" domain="[('commission_state', '=', 'pending')]"/>
+                <separator/>
+                <group>
+                    <filter string="Vendedor" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Equipe de Vendas" name="group_team" context="{'group_by': 'team_id'}"/>
+                    <filter string="Status da Comissão" name="group_state" context="{'group_by': 'commission_state'}"/>
+                    <filter string="Lote de Fechamento" name="group_batch" context="{'group_by': 'commission_batch_id'}"/>
+                    <filter string="Plano de Comissão" name="group_plan" context="{'group_by': 'commission_plan_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- 3. Lista Geral: Comissões dos Vendedores -->
+    <record id="view_sales_commission_list" model="ir.ui.view">
+        <field name="name">sale.order.commission.list</field>
+        <field name="model">sale.order</field>
+        <field name="priority" eval="99"/>
+        <field name="arch" type="xml">
+            <list string="Comissões dos Vendedores" create="false"
+                  decoration-warning="commission_state == 'open'"
+                  decoration-info="commission_state == 'approved'"
+                  decoration-success="commission_state == 'paid'">
+                <header>
+                    <button name="action_recalculate_commissions"
+                            string="Recalcular Comissões"
+                            type="object"
+                            icon="fa-refresh"
+                            class="btn-secondary"/>
+                </header>
+                <field name="name" string="Pedido" decoration-bf="1"/>
+                <field name="date_order" string="Data"/>
+                <field name="team_id" string="Equipe" optional="show"/>
+                <field name="user_id" string="Vendedor"/>
+                <field name="partner_id" string="Cliente"/>
+                <field name="invoice_status" string="Faturamento" optional="show"/>
+                <field name="amount_untaxed" string="Valor Pedido" sum="Total Pedidos"/>
+                <field name="commission_plan_id" string="Plano"/>
+                <field name="commission_eligible" string="Elegível"/>
+                <field name="commission_amount" string="Comissão" sum="Total Comissões" decoration-bf="1"/>
+                <field name="commission_batch_id" string="Lote Fechamento" optional="show"/>
+                <field name="commission_state" string="Status" widget="badge"
+                       decoration-muted="commission_state == 'pending'"
+                       decoration-warning="commission_state == 'open'"
+                       decoration-info="commission_state == 'approved'"
+                       decoration-success="commission_state == 'paid'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Ação 1: Consulta Geral -->
+    <record id="action_sales_commissions_report" model="ir.actions.act_window">
+        <field name="name">Comissões dos Vendedores</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_sales_commission_list"/>
+        <field name="search_view_id" ref="view_sales_commission_search"/>
+        <field name="domain">[('user_id', '!=', False)]</field>
+    </record>
+
+    <!-- Menu Consulta Geral -->
+    <menuitem id="menu_sales_commissions_report"
+              name="Comissões dos Vendedores"
+              parent="menu_sales_commission_root"
+              action="action_sales_commissions_report"
+              sequence="10"/>
+
+    <!-- Visão Pivot (Tabela Dinâmica exportável para Excel) -->
+    <record id="view_sales_commission_pivot" model="ir.ui.view">
+        <field name="name">sale.order.commission.pivot</field>
+        <field name="model">sale.order</field>
+        <field name="priority" eval="99"/>
+        <field name="arch" type="xml">
+            <pivot string="Análise de Comissões" sample="1">
+                <field name="user_id" type="row"/>
+                <field name="commission_state" type="col"/>
+                <field name="amount_untaxed" type="measure"/>
+                <field name="commission_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Visão de Gráfico -->
+    <record id="view_sales_commission_graph" model="ir.ui.view">
+        <field name="name">sale.order.commission.graph</field>
+        <field name="model">sale.order</field>
+        <field name="priority" eval="99"/>
+        <field name="arch" type="xml">
+            <graph string="Comissões por Vendedor" type="bar" sample="1">
+                <field name="user_id"/>
+                <field name="commission_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Ação do Menu de Relatórios Analíticos -->
+    <record id="action_sales_commission_analytics" model="ir.actions.act_window">
+        <field name="name">Relatório Analítico (Pivot / Gráficos)</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_sales_commission_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_sales_commission_graph')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_sales_commission_list')})]"/>
+        <field name="search_view_id" ref="view_sales_commission_search"/>
+        <field name="domain">[('commission_plan_id', '!=', False)]</field>
+    </record>
+
+    <menuitem id="menu_sales_commission_analytics"
+              name="Relatório Analítico"
+              parent="menu_sales_commission_root"
+              action="action_sales_commission_analytics"
+              sequence="35"/>
+
+    <!-- Remove o menu legado de Controle de Pagamento avulso do banco -->
+    <delete model="ir.ui.menu" id="sales_commission.menu_sales_commission_finance"/>
+</odoo>

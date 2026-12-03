@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sales_commission_plan_user,sales.commission.plan.user,model_sales_commission_plan,sales_team.group_sale_salesman,1,0,0,0
+access_sales_commission_plan_manager,sales.commission.plan.manager,model_sales_commission_plan,sales_team.group_sale_manager,1,1,1,1
+access_sales_commission_plan_rule_user,sales.commission.plan.rule.user,model_sales_commission_plan_rule,sales_team.group_sale_salesman,1,0,0,0
+access_sales_commission_plan_rule_manager,sales.commission.plan.rule.manager,model_sales_commission_plan_rule,sales_team.group_sale_manager,1,1,1,1
+access_sales_commission_plan_tier_user,sales.commission.plan.tier.user,model_sales_commission_plan_tier,sales_team.group_sale_salesman,1,0,0,0
+access_sales_commission_plan_tier_manager,sales.commission.plan.tier.manager,model_sales_commission_plan_tier,sales_team.group_sale_manager,1,1,1,1
+access_sales_commission_batch_user,sales.commission.batch.user,model_sales_commission_batch,sales_team.group_sale_salesman,1,0,0,0
+access_sales_commission_batch_manager,sales.commission.batch.manager,model_sales_commission_batch,sales_team.group_sale_manager,1,1,1,1
+access_sales_commission_director_dashboard_manager,sales.commission.director.dashboard.manager,model_sales_commission_director_dashboard,sales_team.group_sale_manager,1,1,1,1

@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lista de Fechamentos Mensais -->
+    <record id="view_sales_commission_batch_list" model="ir.ui.view">
+        <field name="name">sales.commission.batch.list</field>
+        <field name="model">sales.commission.batch</field>
+        <field name="arch" type="xml">
+            <list string="Fechamentos Mensais de Comissões"
+                  decoration-info="state == 'draft'"
+                  decoration-warning="state == 'invoiced'"
+                  decoration-success="state == 'paid'"
+                  decoration-muted="state == 'cancel'">
+                <field name="name" string="Referência" decoration-bf="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="user_id" string="Vendedor"/>
+                <field name="date_from" string="Início"/>
+                <field name="date_to" string="Fim"/>
+                <field name="order_count" string="Pedidos"/>
+                <field name="total_sales_amount" string="Total Vendas" sum="Total Vendas"/>
+                <field name="total_commission_amount" string="Comissão" sum="Total Comissões" decoration-bf="1"/>
+                <field name="vendor_bill_id" string="Título Financeiro"/>
+                <field name="payment_method" string="Forma Pgto" optional="show"/>
+                <field name="payment_date" string="Data Pgto"/>
+                <field name="state" string="Status" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'invoiced'"
+                       decoration-success="state == 'paid'"
+                       decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Formulário do Fechamento Mensal em Lote -->
+    <record id="view_sales_commission_batch_form" model="ir.ui.view">
+        <field name="name">sales.commission.batch.form</field>
+        <field name="model">sales.commission.batch</field>
+        <field name="arch" type="xml">
+            <form string="Fechamento Mensal de Comissões">
+                <header>
+                    <button name="action_fetch_approved_orders"
+                            string="Buscar Comissões Aprovadas"
+                            type="object"
+                            icon="fa-search"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_confirm_batch_payment"
+                            string="Gerar Conta a Pagar"
+                            type="object"
+                            icon="fa-file-text-o"
+                            class="btn-success"
+                            invisible="state != 'draft' or order_count == 0"/>
+                    <button name="action_print_batch_receipt"
+                            string="Imprimir Recibo (PDF)"
+                            type="object"
+                            icon="fa-print"
+                            class="btn-secondary"
+                            invisible="order_count == 0"/>
+                    <button name="action_cancel_batch"
+                            string="Estornar / Cancelar Lote"
+                            type="object"
+                            icon="fa-undo"
+                            class="btn-secondary"
+                            invisible="state in ('cancel', 'paid')"/>
+                    <button name="action_reset_to_draft"
+                            string="Voltar para Rascunho"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,invoiced,paid"/>
+                </header>
+                <sheet>
+                    <!-- Faixas visuais de status -->
+                    <widget name="web_ribbon" title="Pago" bg_color="text-bg-success" invisible="state != 'paid'"/>
+                    <widget name="web_ribbon" title="Aguardando Pgto" bg_color="text-bg-warning" invisible="state != 'invoiced'"/>
+                    <widget name="web_ribbon" title="Cancelado" bg_color="text-bg-danger" invisible="state != 'cancel'"/>
+
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_vendor_bill"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-file-text-o"
+                                invisible="not vendor_bill_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Conta a Pagar</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="oe_title mb-4">
+                        <label for="name" string="Referência do Fechamento" class="text-uppercase text-muted small fw-bold"/>
+                        <h1>
+                            <field name="name" readonly="state != 'draft'"/>
+                        </h1>
+                    </div>
+
+                    <!-- Aviso de sincronização com Contas a Pagar -->
+                    <div class="alert alert-warning py-2 px-3 mb-4 small"
+                         style="border-radius: 10px;"
+                         invisible="state != 'invoiced'">
+                        <i class="fa fa-clock-o me-2" title="Aguardando Financeiro"/>
+                        <strong>Aguardando Baixa no Contas a Pagar:</strong> O título financeiro foi gerado. Este fechamento e os pedidos vinculados mudarão automaticamente para <strong>Pago</strong> assim que a fatura for quitada no Financeiro.
+                    </div>
+
+                    <!-- Cards Lado a Lado -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light border h-100" style="border-radius: 12px;">
+                                <div class="d-flex align-items-center mb-2 pb-1 border-bottom">
+                                    <i class="fa fa-user-circle text-primary me-2" title="Vendedor"/>
+                                    <span class="fw-bold text-dark">Vendedor e Período</span>
+                                </div>
+                                <group class="mb-0">
+                                    <field name="user_id" readonly="state != 'draft'"/>
+                                    <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                                    <field name="date_from" readonly="state != 'draft'"/>
+                                    <field name="date_to" readonly="state != 'draft'"/>
+                                    <field name="order_count"/>
+                                    <field name="total_sales_amount"/>
+                                    <field name="total_commission_amount" class="fw-bold text-success"/>
+                                </group>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="p-3 bg-white border h-100" style="border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+                                <div class="d-flex align-items-center mb-2 pb-1 border-bottom">
+                                    <i class="fa fa-bank text-success me-2" title="Financeiro"/>
+                                    <span class="fw-bold text-dark">Pagamento Único e Financeiro</span>
+                                </div>
+                                <group class="mb-0">
+                                    <field name="payment_date" readonly="state in ('invoiced', 'paid')" required="1"/>
+                                    <field name="payment_method" readonly="state in ('invoiced', 'paid')" required="1"/>
+                                    <field name="vendor_bill_id" invisible="not vendor_bill_id"/>
+                                    <field name="receipt_file"
+                                           filename="receipt_filename"
+                                           readonly="state == 'paid'"/>
+                                    <field name="receipt_filename" invisible="1"/>
+                                </group>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card de Dados Bancários / PIX -->
+                    <div class="p-3 mb-4 bg-white border" style="border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+                        <div class="d-flex align-items-center mb-2 pb-1 border-bottom">
+                            <i class="fa fa-credit-card text-info me-2" title="PIX"/>
+                            <span class="fw-bold text-dark">Chave PIX / Dados Bancários / Observações</span>
+                        </div>
+                        <field name="notes"
+                               nolabel="1"
+                               placeholder="Chave PIX, banco, agência/conta ou autenticação do comprovante..."
+                               readonly="state == 'paid'"/>
+                    </div>
+
+                    <notebook>
+                        <page string="Pedidos Incluídos no Fechamento" name="batch_orders_page">
+                            <field name="order_ids"
+                                   readonly="state != 'draft'"
+                                   domain="[('user_id', '=', user_id), ('company_id', '=', company_id), ('commission_state', '=', 'approved'), ('commission_batch_id', '=', False)]">
+                                <list decoration-info="commission_state == 'approved'"
+                                      decoration-success="commission_state == 'paid'">
+                                    <field name="name" string="Pedido"/>
+                                    <field name="date_order" string="Data"/>
+                                    <field name="partner_id" string="Cliente"/>
+                                    <field name="commission_plan_id" string="Plano"/>
+                                    <field name="amount_untaxed" string="Valor Pedido" sum="Total Vendas"/>
+                                    <field name="commission_amount" string="Comissão" sum="Total Comissões" decoration-bf="1"/>
+                                    <field name="commission_state" string="Status" widget="badge"
+                                           decoration-info="commission_state == 'approved'"
+                                           decoration-success="commission_state == 'paid'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Ação e Menu -->
+    <record id="action_sales_commission_batch" model="ir.actions.act_window">
+        <field name="name">Fechamento Mensal (Lote)</field>
+        <field name="res_model">sales.commission.batch</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_sales_commission_batch"
+              name="Fechamento Mensal (Lote)"
+              parent="menu_sales_commission_root"
+              action="action_sales_commission_batch"
+              groups="account.group_account_invoice,sales_team.group_sale_manager"
+              sequence="25"/>
+</odoo>

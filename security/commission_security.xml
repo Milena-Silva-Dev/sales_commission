@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- 1. Regra de Fechamento Mensal (Lote): Vendedor vê apenas os próprios fechamentos -->
+        <record id="rule_sales_commission_batch_salesman" model="ir.rule">
+            <field name="name">Fechamento de Comissão: Vendedor vê apenas os seus</field>
+            <field name="model_id" ref="model_sales_commission_batch"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- 2. Regra de Fechamento Mensal (Lote): Gerentes e Financeiro veem e gerenciam todos -->
+        <record id="rule_sales_commission_batch_manager" model="ir.rule">
+            <field name="name">Fechamento de Comissão: Gerentes e Financeiro veem todos</field>
+            <field name="model_id" ref="model_sales_commission_batch"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_manager')), (4, ref('account.group_account_invoice'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- 3. Regra em Pedidos de Venda (sale.order): Restringe vendedor comum aos próprios pedidos -->
+        <record id="rule_sale_order_commission_personal" model="ir.rule">
+            <field name="name">Pedidos e Comissões: Vendedor vê apenas os próprios pedidos</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="domain_force">['|', ('user_id', '=', user.id), ('user_id', '=', False)]</field>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- 4. Regra em Pedidos de Venda (sale.order): Gerentes e Financeiro veem todos os pedidos -->
+        <record id="rule_sale_order_commission_all" model="ir.rule">
+            <field name="name">Pedidos e Comissões: Gerentes e Financeiro veem todos</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_manager')), (4, ref('account.group_account_invoice'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- 5. Multi-Empresa: Planos de Comissão -->
+        <record id="rule_sales_commission_plan_multicompany" model="ir.rule">
+            <field name="name">Planos de Comissão: Multi-Empresa</field>
+            <field name="model_id" ref="model_sales_commission_plan"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- 6. Multi-Empresa: Fechamentos Mensais -->
+        <record id="rule_sales_commission_batch_multicompany" model="ir.rule">
+            <field name="name">Fechamentos Mensais: Multi-Empresa</field>
+            <field name="model_id" ref="model_sales_commission_batch"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        
+    </data>
+</odoo>
