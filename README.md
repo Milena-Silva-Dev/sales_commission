@@ -111,3 +111,19 @@ sales_commission/
 ## 📄 Licença
 
 Distribuído sob a licença **LGPL-3**.
+
+---
+
+## 📸 Capturas de Tela
+
+### Painel Executivo — Aprovação da Diretoria
+![Painel Executivo da Diretoria](docs/images/dashboard_diretoria.png)
+
+### Fechamento Mensal (Lote) & Integração Contas a Pagar
+![Fechamento Mensal em Lote](docs/images/fechamento_lote.png)
+
+### Cálculo de Comissão no Pedido de Venda
+![Aba de Comissão no Pedido](docs/images/pedido_comissao.png)
+
+### Configuração de Planos e Faixas Progressivas
+![Plano de Comissão](docs/images/plano_comissao.png)
